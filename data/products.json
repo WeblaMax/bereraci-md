@@ -1,6 +1,19 @@
 {
   "products": [
     {
+      "id": "icre-rosii",
+      "active": true,
+      "title": "Icre roșii",
+      "category": "icre",
+      "image": "assets/products/catalog/icre-rosii.jpg",
+      "description": "100g",
+      "specs": ["1.5kg - 1500 lei"],
+      "alt": "Icre roșii Bere și Raci",
+      "unit": "100g",
+      "price": "200 lei",
+      "isNew": true
+    },
+    {
       "id": "bere-arc-craft",
       "active": true,
       "title": "ARC Craft Beer",
