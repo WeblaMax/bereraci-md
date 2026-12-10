@@ -20,7 +20,6 @@
   <link rel="canonical" href="https://bereraci.md/">
   <link rel="alternate" hreflang="ro-MD" href="https://bereraci.md/">
   <link rel="sitemap" type="application/xml" href="https://bereraci.md/sitemap.xml">
-  <link rel="preconnect" href="https://identity.netlify.com">
   <link rel="preconnect" href="https://www.gstatic.com">
   <link rel="preconnect" href="https://firestore.googleapis.com">
   <link rel="icon" type="image/png" sizes="96x96" href="https://bereraci.md/favicon-96x96.png">
@@ -43,7 +42,6 @@
   <meta name="twitter:title" content="Bere & Raci | Berărie în Bălți">
   <meta name="twitter:description" content="Bere rece, raci, pește uscat, carne afumată și delicatese în Bălți. Adrese: Strada Ștefan cel Mare 178, Independentei Street 72 și Strada Decebal 160.">
   <meta name="twitter:image" content="https://bereraci.md/logo-raci.jpg">
-  <script src="https://identity.netlify.com/v1/netlify-identity-widget.js"></script>
   <script type="application/json" id="promoCodeAllowlist">
     {
       "generatedAt": "2026-06-27T01:43:33.530Z",
@@ -4050,25 +4048,6 @@
     }
 
     initCatalog();
-
-    if (window.netlifyIdentity) {
-      const openIdentityForToken = () => {
-        const hasIdentityToken = /(?:confirmation|invite|recovery|email_change)_token=/.test(window.location.hash);
-        if (hasIdentityToken) {
-          window.netlifyIdentity.open();
-        }
-      };
-      window.netlifyIdentity.on("init", (user) => {
-        if (!user) {
-          openIdentityForToken();
-        }
-      });
-      window.netlifyIdentity.on("login", () => {
-        window.location.href = "/admin/";
-      });
-      openIdentityForToken();
-      window.addEventListener("load", openIdentityForToken);
-    }
   </script>
   <script type="module" src="assets/js/raffle-firebase.js?v=20260628-duplicate-message"></script>
 </body>
