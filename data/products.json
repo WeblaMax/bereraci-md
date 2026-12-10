@@ -1,6 +1,114 @@
 {
   "products": [
     {
+      "id": "meniu-set-la-bere",
+      "active": true,
+      "title": "Set la bere",
+      "category": "meniu-bere-raci-gratar",
+      "image": "assets/products/catalog/meniu-set-la-bere.jpg",
+      "description": "Creveți pane, inele de calamar, cartofi pai, cârnăciori vânătorești, grenki, urechiușe de porc, cașcaval pane, sos de usturoi",
+      "specs": [],
+      "alt": "Set la bere Bere Raci & Grătar",
+      "unit": "700/500 g",
+      "price": "490 lei",
+      "isNew": true
+    },
+    {
+      "id": "meniu-platou-gratar-xxl",
+      "active": true,
+      "title": "Platou la grătar XXL",
+      "category": "meniu-bere-raci-gratar",
+      "image": "assets/products/catalog/meniu-platou-gratar-xxl.jpg",
+      "description": "Frigărui de porc, costiță BBQ, ceafă de porc la grătar, cârnăciori de porc, cartofi wedges, legume la grătar, ceapă marinată, sos BBQ, sos de usturoi",
+      "specs": [
+        "Pentru 3-4 persoane"
+      ],
+      "alt": "Platou la grătar XXL Bere Raci & Grătar",
+      "unit": "1.400 g",
+      "price": "500 lei",
+      "isNew": true
+    },
+    {
+      "id": "meniu-hinkale",
+      "active": true,
+      "title": "Hinkale (Khinkali)",
+      "category": "meniu-bere-raci-gratar",
+      "image": "assets/products/catalog/meniu-hinkale.jpg",
+      "description": "Carne de vită și porc, ceapă, usturoi, condimente georgiene",
+      "specs": [
+        "3 buc./porție"
+      ],
+      "alt": "Hinkale Khinkali Bere Raci & Grătar",
+      "unit": "≈240 g",
+      "price": "80 lei",
+      "isNew": true
+    },
+    {
+      "id": "meniu-gustari-pentru-bere",
+      "active": true,
+      "title": "Gustări pentru bere",
+      "category": "meniu-bere-raci-gratar",
+      "image": "assets/products/catalog/meniu-gustari-pentru-bere.jpg",
+      "description": "Cașcaval Suluguni 70 lei, Jerky de porc 75 lei, Urechiușe de porc afumate 46 lei, Jerky de pui 75 lei, Jerky de vită 75 lei, Sudjuc 65 lei (toate 100g)",
+      "specs": [],
+      "alt": "Gustări pentru bere Bere Raci & Grătar",
+      "unit": "100g",
+      "price": "",
+      "isNew": true
+    },
+    {
+      "id": "meniu-gustari-calde-fructe-de-mare",
+      "active": true,
+      "title": "Gustări calde - fructe de mare",
+      "category": "meniu-bere-raci-gratar",
+      "image": "assets/products/catalog/meniu-gustari-calde-fructe-de-mare.jpg",
+      "description": "Pietroșel 70 lei, Nuggete de pui 95 lei, Midii pane 95 lei, Inele de calamar 75 lei, Creveți pane 120 lei",
+      "specs": [],
+      "alt": "Gustări calde cu fructe de mare Bere Raci & Grătar",
+      "unit": "",
+      "price": "",
+      "isNew": true
+    },
+    {
+      "id": "meniu-gustari-calde-cartofi-crispy",
+      "active": true,
+      "title": "Gustări calde - cartofi & crispy",
+      "category": "meniu-bere-raci-gratar",
+      "image": "assets/products/catalog/meniu-gustari-calde-cartofi-crispy.jpg",
+      "description": "Cartofi felii 45 lei, Crispi de pui 170 lei, Inele de calamar 120 lei, Grenki 60 lei, Cartofi pai 38 lei",
+      "specs": [],
+      "alt": "Gustări calde cu cartofi și crispy Bere Raci & Grătar",
+      "unit": "",
+      "price": "",
+      "isNew": true
+    },
+    {
+      "id": "meniu-platouri-bere-vodka",
+      "active": true,
+      "title": "Platouri la bere și vodkă",
+      "category": "meniu-bere-raci-gratar",
+      "image": "assets/products/catalog/meniu-platouri-bere-vodka.jpg",
+      "description": "Platou la bere: urechi de porc, cârnați vânătorești, slănină, șuncă, sos de usturoi (350/500g) - 280 lei. Platou la vodkă: scrumbie, hering, slănină, pâine de secară, ceapă marinată, castraveți murați, muștar (450/550g) - 150 lei",
+      "specs": [],
+      "alt": "Platouri la bere și vodkă Bere Raci & Grătar",
+      "unit": "",
+      "price": "",
+      "isNew": true
+    },
+    {
+      "id": "meniu-grill-fripturi",
+      "active": true,
+      "title": "Grill și fripturi",
+      "category": "meniu-bere-raci-gratar",
+      "image": "assets/products/catalog/meniu-grill-fripturi.jpg",
+      "description": "Frigărui de pui 170 lei, Costiță de porc în sos BBQ 190 lei, Frigărui de porc 190 lei, Cârnăciori de porc 150 lei",
+      "specs": [],
+      "alt": "Grill și fripturi Bere Raci & Grătar",
+      "unit": "",
+      "price": "",
+      "isNew": true
+    },
+    {
       "id": "peste-creveti",
       "active": true,
       "title": "Creveți",
