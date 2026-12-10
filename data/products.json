@@ -85,7 +85,9 @@
       "category": "icre",
       "image": "assets/products/catalog/icre-rosii.jpg",
       "description": "100g",
-      "specs": ["1.5kg - 1500 lei"],
+      "specs": [
+        "1.5kg - 1500 lei"
+      ],
       "alt": "Icre roșii Bere și Raci",
       "unit": "100g",
       "price": "200 lei",
@@ -114,7 +116,7 @@
       "specs": [],
       "alt": "Ocuni Bere și Raci",
       "unit": "100g",
-      "price": "40 lei",
+      "price": "20 lei",
       "isNew": true
     },
     {
@@ -127,7 +129,7 @@
       "specs": [],
       "alt": "Cihoni Bere și Raci",
       "unit": "100g",
-      "price": "59 lei",
+      "price": "65 lei",
       "isNew": true
     },
     {
@@ -177,7 +179,7 @@
       "specs": [],
       "alt": "Vobla Bere și Raci",
       "unit": "100g",
-      "price": "40 lei"
+      "price": "50 lei"
     },
     {
       "id": "somon-afumat-01",
@@ -189,7 +191,7 @@
       "specs": [],
       "alt": "Ruladă din Marlin, Maslenii, Fareli, Tuneț Bere și Raci",
       "unit": "100g",
-      "price": "59 lei"
+      "price": "74 lei"
     },
     {
       "id": "raci-vii-01",
@@ -309,7 +311,7 @@
       "specs": [],
       "alt": "Verezub Bere și Raci",
       "unit": "100g",
-      "price": "45 lei"
+      "price": "50 lei"
     },
     {
       "id": "asorti-platou-01",
@@ -369,7 +371,7 @@
       "specs": [],
       "alt": "Caracatiță Bere și Raci",
       "unit": "100g",
-      "price": "43 lei"
+      "price": "49 lei"
     },
     {
       "id": "snaksuri-calmar-01",
