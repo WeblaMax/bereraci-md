@@ -256,14 +256,14 @@
     {
       "id": "urechi-afumate-01",
       "active": true,
-      "title": "Urechi porc, de casă",
+      "title": "Urechi de porc",
       "category": "carne-afumata",
       "image": "assets/products/catalog/urechi-afumate-01.jpg",
       "description": "100g",
       "specs": [],
-      "alt": "Urechi porc, de casă Bere și Raci",
+      "alt": "Urechi de porc Bere și Raci",
       "unit": "100g",
-      "price": "44 lei"
+      "price": "46 lei"
     },
     {
       "id": "raci-fierti-01",
@@ -316,14 +316,14 @@
     {
       "id": "asorti-platou-01",
       "active": true,
-      "title": "Asorti",
+      "title": "Asorti carne afumată",
       "category": "carne-afumata",
       "image": "assets/products/catalog/asorti-platou-01.jpg",
-      "description": "Preț negociabil",
+      "description": "100g",
       "specs": [],
-      "alt": "Asorti Bere și Raci",
-      "unit": "",
-      "price": "Negociabil"
+      "alt": "Asorti carne afumată Bere și Raci",
+      "unit": "100g",
+      "price": "65 lei"
     },
     {
       "id": "niestru-01",
