@@ -1687,6 +1687,18 @@
       font-weight: 900;
     }
 
+    .delivery-banner {
+      margin-top: 28px;
+      padding: 18px 22px;
+      border-radius: 16px;
+      border: 1px solid rgba(230, 168, 59, .32);
+      background: linear-gradient(135deg, rgba(230, 168, 59, .16), rgba(187, 38, 31, .1));
+      color: var(--amber);
+      font-weight: 800;
+      font-size: 1.05rem;
+      text-align: center;
+    }
+
     .product-image-button {
       width: 100%;
       border: 0;
@@ -3767,7 +3779,7 @@
       updateActiveNavigation({ type: "categories" });
     }
 
-    function renderProductView(title, description, productList, route) {
+    function renderProductView(title, description, productList, route, categoryId) {
       currentGallery = productList;
       catalogContent.innerHTML = `
         <div class="catalog-view-head">
@@ -3798,6 +3810,7 @@
             </article>
           `).join("")}
         </div>
+        ${categoryId === "meniu-bere-raci-gratar" ? '<p class="delivery-banner">Livrarea gratuită de la 650 lei +</p>' : ""}
       `;
       updateActiveNavigation(route);
     }
@@ -3806,7 +3819,7 @@
       const route = routeFromHash();
       if (route.type === "category") {
         const category = getCategory(route.categoryId);
-        renderProductView(category.title, category.description, category.products, route);
+        renderProductView(category.title, category.description, category.products, route, category.id);
         return;
       }
       if (route.type === "tombola") {
