@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
+Disallow: /joc/
 
 Sitemap: https://bereraci.md/sitemap.xml
