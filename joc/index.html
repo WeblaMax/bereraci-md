@@ -58,13 +58,13 @@
       color: var(--cream); font-variant-numeric: tabular-nums; text-shadow: 0 2px 18px rgba(230,168,59,.35);
       transition: filter .5s, opacity .5s;
     }
-    .timer.hidden-digits b { filter: blur(14px); opacity: .35; }
+    .timer.hidden-digits b { color: var(--muted); text-shadow: none; }
     .timer .goal { font-size: 13px; color: var(--amber); margin-top: 2px; }
 
     /* ---------- actors ---------- */
     .actor { position: absolute; z-index: 2; pointer-events: none; }
     .rac {
-      left: 50%; top: 47%; width: 74%; max-width: 360px; aspect-ratio: 915 / 881;
+      left: 50%; top: 37%; width: 74%; max-width: 360px; aspect-ratio: 915 / 881;
       transform: translate(-50%, -50%);
     }
     .rac img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 18px 18px rgba(0,0,0,.55)); }
@@ -173,7 +173,7 @@
       .timer b { font-size: 50px; }
       .btn-stop { width: 124px; height: 124px; font-size: 30px; }
       .panel h1 { font-size: 32px; }
-      .rac { top: 44%; width: 64%; }
+      .rac { top: 35%; width: 64%; }
     }
     @media (prefers-reduced-motion: reduce) {
       .rac.idle .viu, .btn-stop { animation: none; }
@@ -182,12 +182,12 @@
 </head>
 <body>
   <main class="stage" id="stage">
-    <div class="brand">Bere &amp; Raci · Bălți</div>
+    <div class="brand">Bere, Raci &amp; Grătar</div>
 
     <div class="timer hidden" id="timer">
       <small>Cronometru</small>
       <b id="clock">0.00</b>
-      <div class="goal">Ținta: 10.00 s</div>
+      <div class="goal">Ținta: 9.95 – 10.00 s</div>
     </div>
 
     <div class="actor rac idle" id="rac">
@@ -209,8 +209,8 @@
       <h1>Prinde racul!</h1>
       <ul class="rules">
         <li><span>1</span><div>Apasă „Începe” și pornește cronometrul.</div></li>
-        <li><span>2</span><div>După 3 secunde cifrele se ascund. Numără în gând!</div></li>
-        <li><span>3</span><div>Apasă <strong>STOP</strong> cât mai aproape de <strong>10.00 s</strong>.</div></li>
+        <li><span>2</span><div>După 2 secunde cifrele dispar. Numără în gând!</div></li>
+        <li><span>3</span><div>Apasă <strong>STOP</strong> între <strong>9.95 și 10.00 s</strong>.</div></li>
       </ul>
       <p>Ai <strong>o singură încercare</strong>. Dacă ieși din joc, nu mai poți intra din nou.</p>
       <button class="btn" id="btn-start" type="button">Începe</button>
@@ -247,8 +247,9 @@
   (() => {
     // ---------------- Setări (le poți schimba) ----------------
     const TARGET = 10.00;          // secunde
-    const TOLERANCE = 0.10;        // câștig între 9.90 și 10.10
-    const HIDE_AFTER = 3.0;        // cifrele dispar după atâtea secunde
+    const WIN_MIN = 9.95;          // câștig între 9.95 și 10.00 (inclusiv)
+    const WIN_MAX = 10.00;
+    const HIDE_AFTER = 2.0;        // cifrele dispar după atâtea secunde
     const AUTO_LOSE_AFTER = 15.0;  // dacă nu apasă STOP
     const PRIZE_TEXT = "Arată acest ecran la casă, în magazinul Bere & Raci din Bălți, ca să primești premiul.";
     const STORAGE_KEY = "bereraci_joc_rac_v1";
@@ -364,8 +365,12 @@
 
     function tick() {
       const s = (performance.now() - t0) / 1000;
-      clock.textContent = fmt(Math.min(s, 99.99));
-      if (s >= HIDE_AFTER) timerBox.classList.add("hidden-digits");
+      if (s < HIDE_AFTER) {
+        clock.textContent = fmt(s);
+      } else if (!timerBox.classList.contains("hidden-digits")) {
+        timerBox.classList.add("hidden-digits");
+        clock.textContent = "?.??";   // cifrele nu mai sunt în pagină deloc
+      }
       if (s >= AUTO_LOSE_AFTER) return finish(s, "timeout");
       raf = requestAnimationFrame(tick);
     }
@@ -375,7 +380,7 @@
       state = "done";
       cancelAnimationFrame(raf);
       const t = Math.round(s * 100) / 100;
-      const won = reason === "stop" && Math.abs(t - TARGET) <= TOLERANCE + 1e-9;
+      const won = reason === "stop" && t >= WIN_MIN - 1e-9 && t <= WIN_MAX + 1e-9;
 
       clock.textContent = fmt(t);
       timerBox.classList.remove("hidden-digits");
@@ -413,7 +418,7 @@
         } else {
           rac.className = "actor rac hidden";
         }
-        const early = r.time < TARGET;
+        const early = r.time < WIN_MIN;
         $("lose-time").textContent = r.reason === "left" ? "—" : fmt(r.time) + " s";
         if (r.reason === "left") {
           $("lose-title").textContent = "Ai ieșit din joc";
@@ -421,7 +426,7 @@
         } else if (r.reason === "timeout") {
           $("lose-text").textContent = "Timpul a expirat și racul a fugit înapoi în apă. Mulțumim că ai jucat!";
         } else {
-          const diff = Math.abs(r.time - TARGET).toFixed(2);
+          const diff = (early ? WIN_MIN - r.time : r.time - WIN_MAX).toFixed(2);
           $("lose-text").textContent = (early ? "Prea devreme" : "Prea târziu") + " cu " + diff + " s. Racul a fost mai rapid de data asta. Mulțumim că ai jucat!";
         }
         show("lose");
