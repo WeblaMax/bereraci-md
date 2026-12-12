@@ -447,6 +447,13 @@
       finish((performance.now() - t0) / 1000, "stop");
     });
 
+    // ---- mod de test: doar pe linkurile de preview *.pages.dev, niciodată pe bereraci.md ----
+    if (location.hostname.endsWith(".pages.dev") && new URLSearchParams(location.search).has("reset")) {
+      try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+      document.cookie = STORAGE_KEY + "=; max-age=0; path=/";
+      history.replaceState(null, "", location.pathname);
+    }
+
     // ---- la deschidere: a mai jucat? ----
     const prev = store.get();
     if (prev && prev.status === "done") {
