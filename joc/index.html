@@ -46,7 +46,7 @@
 
     /* ---------- timer ---------- */
     .timer {
-      position: absolute; z-index: 5; left: 50%; top: calc(max(10px, env(safe-area-inset-top)) + clamp(24px, 4.5dvh, 34px));
+      position: absolute; z-index: 5; left: 50%; top: calc(max(10px, env(safe-area-inset-top)) + clamp(36px, 7dvh, 52px));
       transform: translateX(-50%); min-width: 210px; padding: clamp(6px, 1.2dvh, 10px) 20px clamp(8px, 1.4dvh, 12px); text-align: center;
       border-radius: 22px; background: rgba(8,6,4,.72); border: 1px solid var(--line);
       backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
@@ -67,9 +67,10 @@
     .rac {
       left: 50%; top: 47%; width: min(74%, 34dvh); max-width: 360px; aspect-ratio: 915 / 881;
       transform: translate(-50%, -50%);
-      transition: top .45s ease, width .45s ease;
+      transition: top .45s ease, left .45s ease, width .45s ease, opacity .3s;
     }
-    .rac.idle { top: 33%; }
+    .rac.idle { opacity: 0; }
+    .rac.intro { transition-duration: .95s; transition-timing-function: cubic-bezier(.45,.05,.3,1.15); }
     .rac.won { top: 34%; width: min(64%, 27dvh); }
     .rac.playing { pointer-events: auto; cursor: pointer; }
     .rac.playing::before { content: ""; position: absolute; inset: -12%; } /* zonă de apăsare mai mare */
@@ -174,6 +175,33 @@
     .hidden { display: none !important; }
 
 
+    .garland { position: absolute; z-index: 9; top: -6px; left: -2%; width: 104%; pointer-events: none; }
+    .garland img { display: block; width: 100%; height: auto; }
+    .garland .g2 { position: absolute; inset: 0; animation: blink 2s steps(1, end) infinite; }
+    .garland .g1 { animation: blink 2s steps(1, end) infinite reverse; }
+    @keyframes blink { 0%, 49.9% { opacity: 1; } 50%, 100% { opacity: 0; } }
+    @media (prefers-reduced-motion: reduce) { .garland .g2 { display: none; } .garland .g1 { animation: none; } }
+
+    /* ---------- ecran de start (imagine de iarnă) ---------- */
+    .start-screen { position: absolute; inset: 0; z-index: 8; transition: opacity .55s ease; }
+    .start-screen.leaving { opacity: 0; pointer-events: none; }
+    .start-screen .fill {
+      position: absolute; inset: -30px; background: url("/assets/joc/start-iarna.webp") center / cover no-repeat;
+      filter: blur(14px) brightness(.8);
+    }
+    .start-art {
+      position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+      width: min(100%, calc(100dvh * 941 / 1672)); aspect-ratio: 941 / 1672;
+    }
+    .start-art img { width: 100%; height: 100%; display: block; }
+    .start-hit {
+      position: absolute; left: 14.5%; top: 80.3%; width: 71%; height: 9.8%; border-radius: 999px;
+      border: 0; background: transparent; cursor: pointer; animation: hitglow 1.6s ease-in-out infinite;
+    }
+    .start-hit:active { background: rgba(255,255,255,.18); transform: scale(.97); }
+    @keyframes hitglow { 0%, 100% { box-shadow: 0 0 0 0 rgba(255,215,90,0); } 50% { box-shadow: 0 0 22px 6px rgba(255,215,90,.55); } }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
     canvas#confetti { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
 
     @media (max-height: 680px) {
@@ -190,10 +218,13 @@
 </head>
 <body>
   <main class="stage" id="stage">
-    <div class="brand">Bere, Raci &amp; Grătar</div>
+    <div class="garland" aria-hidden="true">
+      <img class="g1" src="/assets/joc/ghirlanda-rosii.webp" alt="" width="1600" height="300">
+      <img class="g2" src="/assets/joc/ghirlanda-verzi.webp" alt="" width="1600" height="300">
+    </div>
 
     <div class="timer hidden" id="timer">
-      <small>Cronometru</small>
+      <small>Bere, Raci &amp; Grătar</small>
       <b id="clock">0.00</b>
       <div class="goal">Ținta: 9.95 – 10.00 s</div>
     </div>
@@ -213,15 +244,16 @@
     <canvas id="confetti"></canvas>
 
     <!-- start -->
-    <section class="panel" id="panel-start">
-      <h1>Prinde racul!</h1>
-      <ul class="rules">
-        <li><span>1</span><div>Apasă „Începe” și pornește cronometrul.</div></li>
-        <li><span>2</span><div>După 2 secunde cifrele dispar. Numără în gând!</div></li>
-        <li><span>3</span><div>Ca să prinzi racul, <strong>apasă pe el</strong> exact între <strong>9.95 și 10.00 s</strong>.</div></li>
-      </ul>
-      <p>Ai <strong>o singură încercare</strong>. Dacă ieși din joc, nu mai poți intra din nou.</p>
-      <button class="btn" id="btn-start" type="button">Începe</button>
+    <section class="start-screen" id="panel-start">
+      <div class="fill" aria-hidden="true"></div>
+      <div class="start-art" id="start-art">
+        <img src="/assets/joc/start-iarna.webp" alt="" width="941" height="1672">
+        <button class="start-hit" id="btn-start" type="button" aria-label="Începe jocul"></button>
+      </div>
+      <div class="sr-only">
+        <h1>Prinde racul!</h1>
+        <p>1. Apasă „Începe” și pornește cronometrul. 2. După 2 secunde cifrele dispar. Numără în gând! 3. Apasă pe rac între 9.95 și 10.00 secunde. O singură încercare: dacă ieși din joc, nu mai poți intra din nou.</p>
+      </div>
     </section>
 
     <!-- playing -->
@@ -434,14 +466,35 @@
       store.set({ status: "playing", startedAt: Date.now() });
       history.replaceState(null, "", location.pathname);
 
-      show(null);
-      timerBox.classList.remove("hidden", "hidden-digits");
-      rac.className = "actor rac playing";
-      hand.className = "actor hand reach";
-      playSplash();
+      state = "intro";
       startMusic();
-      t0 = performance.now();
-      tick();
+
+      // racul pornește din locul celui desenat pe ecranul de start și coboară la mijloc
+      const art = $("start-art").getBoundingClientRect(), st = stage.getBoundingClientRect();
+      rac.className = "actor rac intro";
+      rac.style.transition = "none";
+      rac.style.left = (art.left - st.left + art.width * 0.53) + "px";
+      rac.style.top = (art.top - st.top + art.height * 0.155) + "px";
+      rac.style.width = (art.width * 0.70) + "px";
+      void rac.offsetWidth;
+      rac.style.transition = "";
+      panels.start.classList.add("leaving");
+      timerBox.classList.remove("hidden", "hidden-digits");
+      clock.textContent = "0.00";
+
+      requestAnimationFrame(() => {
+        rac.style.left = rac.style.top = rac.style.width = "";   // înapoi la poziția din mijloc (CSS)
+        hand.className = "actor hand reach";
+      });
+      setTimeout(() => {
+        panels.start.classList.add("hidden");
+        if (state !== "intro") return;
+        state = "playing";
+        rac.className = "actor rac playing";
+        playSplash();
+        t0 = performance.now();
+        tick();
+      }, 1000);
     }
 
     function tick() {
@@ -524,6 +577,7 @@
 
     // ---- ieșire din joc în timpul rundei = încercare pierdută ----
     document.addEventListener("visibilitychange", () => {
+      if (document.hidden && state === "intro") { state = "playing"; t0 = performance.now(); finish(0, "left"); return; }
       if (document.hidden && state === "playing") {
         const s = (performance.now() - t0) / 1000;
         state = "playing"; finish(s, "left");
