@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#080604">
+  <title>Prinde racul! | Bere & Raci</title>
+  <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="preload" as="image" href="/assets/joc/fundal.webp">
+  <link rel="preload" as="image" href="/assets/joc/rac-viu.webp">
+  <style>
+    :root {
+      --ink: #080604;
+      --charcoal: #15100b;
+      --gold: #e6a83b;
+      --amber: #ffcf6e;
+      --red: #bb261f;
+      --cream: #fff4df;
+      --muted: #c9b18c;
+      --line: rgba(255, 244, 223, .16);
+      --serif: Georgia, "Times New Roman", serif;
+      --sans: Inter, "Segoe UI", Arial, sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body { height: 100%; background: var(--ink); color: var(--cream); font-family: var(--sans); overflow: hidden; overscroll-behavior: none; }
+    body { display: flex; justify-content: center; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+
+    .stage {
+      position: relative; width: 100%; max-width: 480px; height: 100dvh; overflow: hidden;
+      background: #1a0f08 url("/assets/joc/fundal.webp") center / cover no-repeat;
+      box-shadow: 0 0 80px rgba(0,0,0,.6);
+    }
+    .stage::after { /* vignette */
+      content: ""; position: absolute; inset: 0; pointer-events: none;
+      background: radial-gradient(120% 80% at 50% 45%, transparent 45%, rgba(0,0,0,.55) 100%);
+    }
+
+    /* ---------- header ---------- */
+    .brand {
+      position: absolute; z-index: 5; top: max(14px, env(safe-area-inset-top)); left: 0; right: 0;
+      text-align: center; font-family: var(--serif); letter-spacing: .14em; font-size: 13px; color: var(--amber);
+      text-transform: uppercase; opacity: .9;
+    }
+
+    /* ---------- timer ---------- */
+    .timer {
+      position: absolute; z-index: 5; left: 50%; top: calc(max(14px, env(safe-area-inset-top)) + 34px);
+      transform: translateX(-50%); min-width: 230px; padding: 10px 22px 12px; text-align: center;
+      border-radius: 22px; background: rgba(8,6,4,.72); border: 1px solid var(--line);
+      backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+      transition: opacity .2s;
+    }
+    .timer small { display: block; font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); }
+    .timer b {
+      display: block; font-family: var(--serif); font-weight: 700; font-size: 64px; line-height: 1.05;
+      color: var(--cream); font-variant-numeric: tabular-nums; text-shadow: 0 2px 18px rgba(230,168,59,.35);
+      transition: filter .5s, opacity .5s;
+    }
+    .timer.hidden-digits b { filter: blur(14px); opacity: .35; }
+    .timer .goal { font-size: 13px; color: var(--amber); margin-top: 2px; }
+
+    /* ---------- actors ---------- */
+    .actor { position: absolute; z-index: 2; pointer-events: none; }
+    .rac {
+      left: 50%; top: 47%; width: 74%; max-width: 360px; aspect-ratio: 915 / 881;
+      transform: translate(-50%, -50%);
+    }
+    .rac img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 18px 18px rgba(0,0,0,.55)); }
+    .rac .fiert { opacity: 0; transform: scale(.9); transition: opacity .45s, transform .45s cubic-bezier(.3,1.6,.5,1); }
+    .rac.idle .viu { animation: bob 2.6s ease-in-out infinite; }
+    .rac.playing .viu { animation: scurry .34s ease-in-out infinite alternate; }
+    .rac.won .viu { opacity: 0; transition: opacity .35s .15s; }
+    .rac.won .fiert { opacity: 1; transform: scale(1.06); transition-delay: .2s; }
+    .rac.lost .viu { animation: escape .9s cubic-bezier(.5,-0.3,.8,.6) forwards; }
+    .rac.caught .viu { animation: freeze .25s ease-out forwards; }
+
+    @keyframes bob { 0%,100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-10px) rotate(2deg); } }
+    @keyframes scurry {
+      0%   { transform: translate(-14px, 4px) rotate(-6deg); }
+      100% { transform: translate(14px, -6px) rotate(5deg); }
+    }
+    @keyframes freeze { 0% { transform: scale(1); } 60% { transform: scale(.92) rotate(-3deg); } 100% { transform: scale(.95); } }
+    @keyframes escape {
+      0%   { transform: translate(0,0) rotate(0) scale(1); opacity: 1; }
+      35%  { transform: translate(30px,-60px) rotate(18deg) scale(1.05); opacity: 1; }
+      100% { transform: translate(120px, 140px) rotate(75deg) scale(.35); opacity: 0; }
+    }
+
+    .hand {
+      left: 50%; bottom: -6%; width: 50%; max-width: 250px; transform: translateX(-50%);
+      transition: transform .5s cubic-bezier(.3,1.4,.5,1);
+    }
+    .hand img { width: 100%; height: auto; display: block; filter: drop-shadow(0 -6px 20px rgba(0,0,0,.5)); }
+    .hand .fist { display: none; width: 72%; margin: 0 auto; }
+    .hand.reach { transform: translateX(-50%) translateY(-8%); }
+    .hand.grab .open { display: none; }
+    .hand.grab .fist { display: block; }
+    .hand.grab { transform: translateX(-50%) translateY(-34%); transition-duration: .18s; }
+    .hand.away { transform: translateX(-50%) translateY(70%); }
+
+    .splash {
+      position: absolute; z-index: 3; pointer-events: none; width: 60%; left: 50%; top: 56%;
+      transform: translate(-50%, -50%) scale(.2); opacity: 0; height: auto;
+    }
+    .splash.go { animation: splash .7s ease-out forwards; }
+    @keyframes splash {
+      0% { transform: translate(-50%, -40%) scale(.25); opacity: 0; }
+      20% { opacity: 1; }
+      100% { transform: translate(-50%, -60%) scale(1.15); opacity: 0; }
+    }
+
+    /* ---------- bottom controls ---------- */
+    .controls {
+      position: absolute; z-index: 6; left: 0; right: 0; bottom: max(22px, env(safe-area-inset-bottom));
+      display: flex; justify-content: center;
+    }
+    .btn {
+      appearance: none; border: 0; cursor: pointer; font-family: var(--serif); font-weight: 700;
+      color: var(--ink); background: linear-gradient(180deg, var(--amber), var(--gold));
+      box-shadow: 0 10px 30px rgba(230,168,59,.35), inset 0 -4px 0 rgba(0,0,0,.18);
+    }
+    .btn:active { transform: translateY(2px); }
+    .btn-stop {
+      width: 148px; height: 148px; border-radius: 50%; font-size: 36px; letter-spacing: .06em;
+      background: radial-gradient(circle at 50% 35%, #ff5a4a, var(--red) 70%);
+      color: var(--cream); border: 6px solid rgba(255,244,223,.85);
+      box-shadow: 0 0 0 10px rgba(187,38,31,.25), 0 14px 40px rgba(0,0,0,.6);
+      animation: pulse 1.1s ease-in-out infinite;
+    }
+    @keyframes pulse { 50% { box-shadow: 0 0 0 18px rgba(187,38,31,.12), 0 14px 40px rgba(0,0,0,.6); } }
+
+    /* ---------- panels ---------- */
+    .panel {
+      position: absolute; z-index: 7; left: 16px; right: 16px; bottom: max(18px, env(safe-area-inset-bottom));
+      padding: 22px 20px 20px; border-radius: 26px; text-align: center;
+      background: rgba(12,8,5,.88); border: 1px solid var(--line);
+      backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+      box-shadow: 0 20px 60px rgba(0,0,0,.6);
+      animation: rise .45s cubic-bezier(.2,1.2,.4,1) both;
+    }
+    @keyframes rise { from { transform: translateY(40px); opacity: 0; } }
+    .panel h1, .panel h2 { font-family: var(--serif); line-height: 1.05; }
+    .panel h1 { font-size: 40px; color: var(--amber); }
+    .panel h2 { font-size: 34px; }
+    .panel p { color: var(--muted); font-size: 15px; line-height: 1.45; margin-top: 10px; }
+    .panel p strong { color: var(--cream); }
+    .panel .btn { margin-top: 18px; width: 100%; height: 58px; border-radius: 18px; font-size: 22px; }
+    .rules { list-style: none; margin-top: 14px; text-align: left; display: grid; gap: 8px; }
+    .rules li { display: flex; gap: 10px; align-items: flex-start; font-size: 15px; color: var(--cream); }
+    .rules li span { flex: 0 0 26px; height: 26px; border-radius: 50%; background: var(--gold); color: var(--ink); font-weight: 700; display: grid; place-items: center; font-size: 14px; }
+
+    .result-time { font-family: var(--serif); font-size: 52px; font-weight: 700; margin-top: 4px; font-variant-numeric: tabular-nums; }
+    .win .result-time, .win h2 { color: var(--amber); }
+    .lose h2 { color: var(--cream); }
+    .lose .result-time { color: #ff7a6b; }
+
+    .ticket {
+      margin-top: 14px; padding: 14px; border-radius: 16px; border: 2px dashed var(--gold);
+      background: rgba(230,168,59,.08);
+    }
+    .ticket .code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 26px; letter-spacing: .12em; color: var(--cream); font-weight: 700; }
+    .ticket .meta { font-size: 13px; color: var(--muted); margin-top: 4px; }
+    .ticket .clock { font-variant-numeric: tabular-nums; color: var(--amber); }
+    .link { display: inline-block; margin-top: 14px; color: var(--amber); font-size: 15px; text-decoration: none; border-bottom: 1px solid rgba(255,207,110,.4); }
+
+    .hidden { display: none !important; }
+
+    canvas#confetti { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
+
+    @media (max-height: 680px) {
+      .timer b { font-size: 50px; }
+      .btn-stop { width: 124px; height: 124px; font-size: 30px; }
+      .panel h1 { font-size: 32px; }
+      .rac { top: 44%; width: 64%; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .rac.idle .viu, .btn-stop { animation: none; }
+    }
+  </style>
+</head>
+<body>
+  <main class="stage" id="stage">
+    <div class="brand">Bere &amp; Raci · Bălți</div>
+
+    <div class="timer hidden" id="timer">
+      <small>Cronometru</small>
+      <b id="clock">0.00</b>
+      <div class="goal">Ținta: 10.00 s</div>
+    </div>
+
+    <div class="actor rac idle" id="rac">
+      <img class="viu" src="/assets/joc/rac-viu.webp" alt="Rac viu care încearcă să fugă" width="915" height="881">
+      <img class="fiert" src="/assets/joc/rac-fiert.webp" alt="Rac fiert, prins" width="886" height="900">
+    </div>
+
+    <img class="splash" id="splash" src="/assets/joc/stropi-2.webp" alt="" width="657" height="500">
+
+    <div class="actor hand" id="hand">
+      <img class="open" src="/assets/joc/mana-deschisa.webp" alt="" width="702" height="1000">
+      <img class="fist" src="/assets/joc/mana-inchisa.webp" alt="" width="509" height="1000">
+    </div>
+
+    <canvas id="confetti"></canvas>
+
+    <!-- start -->
+    <section class="panel" id="panel-start">
+      <h1>Prinde racul!</h1>
+      <ul class="rules">
+        <li><span>1</span><div>Apasă „Începe” și pornește cronometrul.</div></li>
+        <li><span>2</span><div>După 3 secunde cifrele se ascund. Numără în gând!</div></li>
+        <li><span>3</span><div>Apasă <strong>STOP</strong> cât mai aproape de <strong>10.00 s</strong>.</div></li>
+      </ul>
+      <p>Ai <strong>o singură încercare</strong>. Dacă ieși din joc, nu mai poți intra din nou.</p>
+      <button class="btn" id="btn-start" type="button">Începe</button>
+    </section>
+
+    <!-- playing -->
+    <div class="controls hidden" id="controls">
+      <button class="btn btn-stop" id="btn-stop" type="button" aria-label="Oprește cronometrul">STOP</button>
+    </div>
+
+    <!-- win -->
+    <section class="panel win hidden" id="panel-win">
+      <h2>L-ai prins!</h2>
+      <div class="result-time" id="win-time">10.00 s</div>
+      <div class="ticket">
+        <div class="code" id="win-code">----</div>
+        <div class="meta">Jucat: <span id="win-date"></span></div>
+        <div class="meta">Ora acum: <span class="clock" id="win-now"></span></div>
+      </div>
+      <p id="prize-text"></p>
+      <a class="link" href="/">Vezi meniul Bere &amp; Raci</a>
+    </section>
+
+    <!-- lose -->
+    <section class="panel lose hidden" id="panel-lose">
+      <h2 id="lose-title">Ți-a scăpat!</h2>
+      <div class="result-time" id="lose-time">9.42 s</div>
+      <p id="lose-text">Racul a fost mai rapid de data asta. Mulțumim că ai jucat!</p>
+      <a class="link" href="/">Vezi meniul Bere &amp; Raci</a>
+    </section>
+  </main>
+
+  <script>
+  (() => {
+    // ---------------- Setări (le poți schimba) ----------------
+    const TARGET = 10.00;          // secunde
+    const TOLERANCE = 0.10;        // câștig între 9.90 și 10.10
+    const HIDE_AFTER = 3.0;        // cifrele dispar după atâtea secunde
+    const AUTO_LOSE_AFTER = 15.0;  // dacă nu apasă STOP
+    const PRIZE_TEXT = "Arată acest ecran la casă, în magazinul Bere & Raci din Bălți, ca să primești premiul.";
+    const STORAGE_KEY = "bereraci_joc_rac_v1";
+    // -----------------------------------------------------------
+
+    const $ = (id) => document.getElementById(id);
+    const stage = $("stage"), rac = $("rac"), hand = $("hand"), splash = $("splash");
+    const timerBox = $("timer"), clock = $("clock");
+    const panels = { start: $("panel-start"), win: $("panel-win"), lose: $("panel-lose") };
+    const controls = $("controls");
+    $("prize-text").textContent = PRIZE_TEXT;
+
+    // ---- stocare (o singură încercare pe telefon) ----
+    const store = {
+      get() {
+        try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "null"); } catch (e) { return null; }
+      },
+      set(v) {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(v)); } catch (e) {}
+        try { document.cookie = STORAGE_KEY + "=1; max-age=31536000; path=/; SameSite=Lax"; } catch (e) {}
+      },
+      hasCookie() { return document.cookie.split("; ").some((c) => c.startsWith(STORAGE_KEY + "=")); }
+    };
+
+    let state = "idle", t0 = 0, raf = 0;
+
+    const fmt = (s) => s.toFixed(2);
+    const show = (name) => {
+      Object.values(panels).forEach((p) => p.classList.add("hidden"));
+      if (name) panels[name].classList.remove("hidden");
+    };
+    const fmtDate = (ts) => new Date(ts).toLocaleString("ro-MD", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
+    const makeCode = () => {
+      const a = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      const r = new Uint32Array(6); crypto.getRandomValues(r);
+      return "RAC-" + Array.from(r, (n) => a[n % a.length]).join("").replace(/(.{3})/, "$1-");
+    };
+
+    function playSplash() {
+      splash.classList.remove("go"); void splash.offsetWidth; splash.classList.add("go");
+      sound("splash");
+    }
+
+    // ---- sunete mici, generate (fără fișiere) ----
+    let ac;
+    function sound(kind) {
+      try {
+        ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+        const now = ac.currentTime;
+        if (kind === "splash") {
+          const len = ac.sampleRate * 0.35, buf = ac.createBuffer(1, len, ac.sampleRate), d = buf.getChannelData(0);
+          for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.5);
+          const src = ac.createBufferSource(); src.buffer = buf;
+          const f = ac.createBiquadFilter(); f.type = "bandpass"; f.frequency.value = 900; f.Q.value = .7;
+          const g = ac.createGain(); g.gain.value = .35;
+          src.connect(f).connect(g).connect(ac.destination); src.start(now);
+        } else {
+          const notes = kind === "win" ? [523, 659, 784, 1047] : [392, 330, 262];
+          notes.forEach((hz, i) => {
+            const o = ac.createOscillator(), g = ac.createGain();
+            o.type = kind === "win" ? "triangle" : "sine"; o.frequency.value = hz;
+            g.gain.setValueAtTime(0, now + i * .12);
+            g.gain.linearRampToValueAtTime(.18, now + i * .12 + .02);
+            g.gain.exponentialRampToValueAtTime(.001, now + i * .12 + .35);
+            o.connect(g).connect(ac.destination); o.start(now + i * .12); o.stop(now + i * .12 + .4);
+          });
+        }
+      } catch (e) {}
+    }
+
+    // ---- confetti ----
+    function confetti() {
+      const cv = $("confetti"), ctx = cv.getContext("2d");
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      cv.width = stage.clientWidth * dpr; cv.height = stage.clientHeight * dpr; ctx.scale(dpr, dpr);
+      const W = stage.clientWidth, H = stage.clientHeight;
+      const colors = ["#e6a83b", "#ffcf6e", "#fff4df", "#bb261f", "#ff7a3d"];
+      const ps = Array.from({ length: 140 }, () => ({
+        x: W / 2 + (Math.random() - .5) * 60, y: H * .42,
+        vx: (Math.random() - .5) * 9, vy: -Math.random() * 11 - 4,
+        w: 6 + Math.random() * 6, h: 8 + Math.random() * 8, r: Math.random() * 6, vr: (Math.random() - .5) * .3,
+        c: colors[(Math.random() * colors.length) | 0]
+      }));
+      let frames = 0;
+      (function loop() {
+        ctx.clearRect(0, 0, W, H);
+        ps.forEach((p) => {
+          p.vy += .28; p.vx *= .99; p.x += p.vx; p.y += p.vy; p.r += p.vr;
+          ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.fillStyle = p.c;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h * Math.abs(Math.cos(p.r * 2))); ctx.restore();
+        });
+        if (++frames < 220) requestAnimationFrame(loop); else ctx.clearRect(0, 0, W, H);
+      })();
+    }
+
+    // ---- joc ----
+    function start() {
+      if (state !== "idle") return;
+      state = "playing";
+      // se marchează imediat: dacă ieși sau reîncarci pagina, încercarea e consumată
+      store.set({ status: "playing", startedAt: Date.now() });
+      history.replaceState(null, "", location.pathname);
+
+      show(null);
+      controls.classList.remove("hidden");
+      timerBox.classList.remove("hidden", "hidden-digits");
+      rac.className = "actor rac playing";
+      hand.className = "actor hand reach";
+      playSplash();
+      t0 = performance.now();
+      tick();
+    }
+
+    function tick() {
+      const s = (performance.now() - t0) / 1000;
+      clock.textContent = fmt(Math.min(s, 99.99));
+      if (s >= HIDE_AFTER) timerBox.classList.add("hidden-digits");
+      if (s >= AUTO_LOSE_AFTER) return finish(s, "timeout");
+      raf = requestAnimationFrame(tick);
+    }
+
+    function finish(s, reason) {
+      if (state !== "playing") return;
+      state = "done";
+      cancelAnimationFrame(raf);
+      const t = Math.round(s * 100) / 100;
+      const won = reason === "stop" && Math.abs(t - TARGET) <= TOLERANCE + 1e-9;
+
+      clock.textContent = fmt(t);
+      timerBox.classList.remove("hidden-digits");
+      controls.classList.add("hidden");
+      if (navigator.vibrate) navigator.vibrate(won ? [60, 40, 120] : 80);
+
+      const result = { status: "done", won, time: t, reason, at: Date.now(), code: won ? makeCode() : null };
+      store.set(result);
+
+      if (reason === "stop") hand.className = "actor hand grab";
+      setTimeout(() => render(result, true), reason === "stop" ? 260 : 0);
+    }
+
+    function render(r, animate) {
+      controls.classList.add("hidden");
+      timerBox.classList.remove("hidden", "hidden-digits");
+      clock.textContent = fmt(r.time || 0);
+
+      if (r.won) {
+        rac.className = "actor rac won";
+        hand.className = "actor hand away";
+        $("win-time").textContent = fmt(r.time) + " s";
+        $("win-code").textContent = r.code;
+        $("win-date").textContent = fmtDate(r.at);
+        const upd = () => { $("win-now").textContent = new Date().toLocaleTimeString("ro-MD"); };
+        upd(); setInterval(upd, 1000);   // ceas viu: personalul vede că nu e o captură de ecran
+        show("win");
+        if (animate) { confetti(); sound("win"); }
+      } else {
+        hand.className = "actor hand away";
+        if (animate) {
+          rac.className = "actor rac lost";
+          setTimeout(playSplash, 380);
+          sound("lose");
+        } else {
+          rac.className = "actor rac hidden";
+        }
+        const early = r.time < TARGET;
+        $("lose-time").textContent = r.reason === "left" ? "—" : fmt(r.time) + " s";
+        if (r.reason === "left") {
+          $("lose-title").textContent = "Ai ieșit din joc";
+          $("lose-text").textContent = "Încercarea s-a consumat când ai părăsit jocul. Mulțumim că ai jucat!";
+        } else if (r.reason === "timeout") {
+          $("lose-text").textContent = "Timpul a expirat și racul a fugit înapoi în apă. Mulțumim că ai jucat!";
+        } else {
+          const diff = Math.abs(r.time - TARGET).toFixed(2);
+          $("lose-text").textContent = (early ? "Prea devreme" : "Prea târziu") + " cu " + diff + " s. Racul a fost mai rapid de data asta. Mulțumim că ai jucat!";
+        }
+        show("lose");
+      }
+    }
+
+    // ---- ieșire din joc în timpul rundei = încercare pierdută ----
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden && state === "playing") {
+        const s = (performance.now() - t0) / 1000;
+        state = "playing"; finish(s, "left");
+      }
+    });
+
+    $("btn-start").addEventListener("click", start);
+    $("btn-stop").addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      finish((performance.now() - t0) / 1000, "stop");
+    });
+
+    // ---- la deschidere: a mai jucat? ----
+    const prev = store.get();
+    if (prev && prev.status === "done") {
+      render(prev, false);
+    } else if (prev && prev.status === "playing") {
+      // a închis sau a reîncărcat pagina în timpul jocului
+      const r = { status: "done", won: false, time: 0, reason: "left", at: prev.startedAt, code: null };
+      store.set(r); render(r, false);
+    } else if (!prev && store.hasCookie()) {
+      // localStorage șters, dar cookie-ul a rămas
+      render({ status: "done", won: false, time: 0, reason: "left", at: Date.now(), code: null }, false);
+    } else {
+      show("start");
+    }
+  })();
+  </script>
+</body>
+</html>
