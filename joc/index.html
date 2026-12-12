@@ -173,6 +173,7 @@
 
     .hidden { display: none !important; }
 
+
     canvas#confetti { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
 
     @media (max-height: 680px) {
@@ -351,6 +352,78 @@
       })();
     }
 
+    // ---------------- Sărbători: muzică ----------------
+    // activă între 1 decembrie și 10 ianuarie; în rest jocul e fără muzică
+    const nowD = new Date();
+    const FESTIVE = nowD.getMonth() === 11 || (nowD.getMonth() === 0 && nowD.getDate() <= 10);
+    const MUSIC_MAX = 30;          // secunde, apoi se stinge încet
+    const MUSIC_VOL = 0.16;        // volum mic, doar fundal (0 = liniște, 1 = tare)
+
+    // Jingle Bells (melodie din domeniul public), cântată ca o cutie muzicală direct de browser
+    const N = { C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99, C3: 130.81, F3: 174.61, G3: 196.0 };
+    const MELODY = [
+      ["E5",1],["E5",1],["E5",2], ["E5",1],["E5",1],["E5",2], ["E5",1],["G5",1],["C5",1.5],["D5",.5], ["E5",4],
+      ["F5",1],["F5",1],["F5",1.5],["F5",.5], ["F5",1],["E5",1],["E5",1],["E5",.5],["E5",.5], ["E5",1],["D5",1],["D5",1],["E5",1], ["D5",2],["G5",2],
+      ["E5",1],["E5",1],["E5",2], ["E5",1],["E5",1],["E5",2], ["E5",1],["G5",1],["C5",1.5],["D5",.5], ["E5",4],
+      ["F5",1],["F5",1],["F5",1.5],["F5",.5], ["F5",1],["E5",1],["E5",1],["E5",.5],["E5",.5], ["G5",1],["G5",1],["F5",1],["D5",1], ["C5",4]
+    ];
+    const BASS = ["C3","C3","C3","C3","F3","C3","G3","G3","C3","C3","C3","C3","F3","C3","G3","C3"]; // o notă pe măsură
+    const BEAT = 0.28;
+    let music = null;
+
+    function chime(ctx, out, t, hz, vol, len) {
+      [[1, 1], [2.01, .35], [3.98, .12]].forEach(([m, g]) => {
+        const o = ctx.createOscillator(), e = ctx.createGain();
+        o.type = "sine"; o.frequency.value = hz * m;
+        e.gain.setValueAtTime(0, t);
+        e.gain.linearRampToValueAtTime(vol * g, t + .006);
+        e.gain.exponentialRampToValueAtTime(.0001, t + len / m);
+        o.connect(e).connect(out); o.start(t); o.stop(t + len / m + .05);
+      });
+    }
+
+    function startMusic() {
+      if (!FESTIVE || music) return;
+      try {
+        ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+        if (ac.state === "suspended") ac.resume();
+        const master = ac.createGain();
+        master.gain.value = 0.0001;
+        master.connect(ac.destination);
+        master.gain.exponentialRampToValueAtTime(MUSIC_VOL, ac.currentTime + 1.2);
+        const t0m = ac.currentTime + 0.05, loopLen = 64 * BEAT;
+        music = { master, t0: t0m, next: 0, timer: 0, stopAt: t0m + MUSIC_MAX };
+        const schedule = () => {
+          const ahead = ac.currentTime + 0.4;
+          while (true) {
+            const loop = Math.floor(music.next / MELODY.length), i = music.next % MELODY.length;
+            let beat = 0; for (let k = 0; k < i; k++) beat += MELODY[k][1];
+            const t = music.t0 + loop * loopLen + beat * BEAT;
+            if (t > ahead || t > music.stopAt) break;
+            const [note, len] = MELODY[i];
+            chime(ac, master, t, N[note], .22, Math.max(.6, len * BEAT * 2.2));
+            if (beat % 4 === 0) chime(ac, master, t, N[BASS[beat / 4]], .16, 1.4);
+            music.next++;
+          }
+          if (ac.currentTime > music.stopAt - 2.5 && !music.fading) { music.fading = true; stopMusic(2.5); }
+          if (music && !music.done) music.timer = setTimeout(schedule, 100);
+        };
+        schedule();
+      } catch (e) {}
+    }
+
+    function stopMusic(fade = 0.8) {
+      if (!music) return;
+      const m = music; m.done = true; clearTimeout(m.timer);
+      try {
+        m.master.gain.cancelScheduledValues(ac.currentTime);
+        m.master.gain.setValueAtTime(Math.max(m.master.gain.value, .0001), ac.currentTime);
+        m.master.gain.exponentialRampToValueAtTime(.0001, ac.currentTime + fade);
+        setTimeout(() => m.master.disconnect(), fade * 1000 + 300);
+      } catch (e) {}
+    }
+
+
     // ---- joc ----
     function start() {
       if (state !== "idle") return;
@@ -364,6 +437,7 @@
       rac.className = "actor rac playing";
       hand.className = "actor hand reach";
       playSplash();
+      startMusic();
       t0 = performance.now();
       tick();
     }
@@ -386,6 +460,7 @@
       cancelAnimationFrame(raf);
       const t = Math.round(s * 100) / 100;
       const won = reason === "stop" && t >= WIN_MIN - 1e-9 && t <= WIN_MAX + 1e-9;
+      stopMusic(0.6);
 
       clock.textContent = fmt(t);
       timerBox.classList.remove("hidden-digits");
