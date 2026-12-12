@@ -58,7 +58,8 @@
       color: var(--cream); font-variant-numeric: tabular-nums; text-shadow: 0 2px 18px rgba(230,168,59,.35);
       transition: filter .5s, opacity .5s;
     }
-    .timer.hidden-digits b { color: var(--muted); text-shadow: none; }
+    .timer b { height: 68px; display: flex; align-items: center; justify-content: center; white-space: nowrap; }
+    .timer.hidden-digits b { font-size: 40px; color: var(--amber); }
     .timer .goal { font-size: 13px; color: var(--amber); margin-top: 2px; }
 
     /* ---------- actors ---------- */
@@ -67,6 +68,19 @@
       left: 50%; top: 37%; width: 74%; max-width: 360px; aspect-ratio: 915 / 881;
       transform: translate(-50%, -50%);
     }
+    .rac.playing { pointer-events: auto; cursor: pointer; }
+    .rac.playing::before { content: ""; position: absolute; inset: -12%; } /* zonă de apăsare mai mare */
+    .rac .tag {
+      position: absolute; z-index: 2; left: 50%; bottom: 4%; transform: translateX(-50%);
+      padding: 8px 18px 9px; border-radius: 999px; white-space: nowrap;
+      font-family: var(--serif); font-weight: 700; font-size: 24px; color: var(--ink);
+      background: linear-gradient(180deg, var(--amber), var(--gold));
+      border: 2px solid rgba(255,244,223,.9);
+      box-shadow: 0 8px 24px rgba(0,0,0,.45), 0 0 0 6px rgba(230,168,59,.2);
+      opacity: 0; pointer-events: none; transition: opacity .25s;
+    }
+    .rac.playing .tag { opacity: 1; animation: tagpulse 1s ease-in-out infinite; }
+    @keyframes tagpulse { 50% { transform: translateX(-50%) scale(1.08); box-shadow: 0 8px 24px rgba(0,0,0,.45), 0 0 0 12px rgba(230,168,59,.08); } }
     .rac img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 18px 18px rgba(0,0,0,.55)); }
     .rac .fiert { opacity: 0; transform: scale(.9); transition: opacity .45s, transform .45s cubic-bezier(.3,1.6,.5,1); }
     .rac.idle .viu { animation: bob 2.6s ease-in-out infinite; }
@@ -89,7 +103,7 @@
     }
 
     .hand {
-      left: 50%; bottom: -6%; width: 50%; max-width: 250px; transform: translateX(-50%);
+      left: 50%; bottom: -8%; width: 68%; max-width: 340px; transform: translateX(-50%);
       transition: transform .5s cubic-bezier(.3,1.4,.5,1);
     }
     .hand img { width: 100%; height: auto; display: block; filter: drop-shadow(0 -6px 20px rgba(0,0,0,.5)); }
@@ -97,7 +111,7 @@
     .hand.reach { transform: translateX(-50%) translateY(-8%); }
     .hand.grab .open { display: none; }
     .hand.grab .fist { display: block; }
-    .hand.grab { transform: translateX(-50%) translateY(-34%); transition-duration: .18s; }
+    .hand.grab { transform: translateX(-50%) translateY(var(--grab-y, -34%)) scale(.9); transition-duration: .22s; transition-timing-function: cubic-bezier(.2,.9,.3,1.1); }
     .hand.away { transform: translateX(-50%) translateY(70%); }
 
     .splash {
@@ -191,6 +205,7 @@
     </div>
 
     <div class="actor rac idle" id="rac">
+      <div class="tag">Prinde-mă!</div>
       <img class="viu" src="/assets/joc/rac-viu.webp" alt="Rac viu care încearcă să fugă" width="915" height="881">
       <img class="fiert" src="/assets/joc/rac-fiert.webp" alt="Rac fiert, prins" width="886" height="900">
     </div>
@@ -210,7 +225,7 @@
       <ul class="rules">
         <li><span>1</span><div>Apasă „Începe” și pornește cronometrul.</div></li>
         <li><span>2</span><div>După 2 secunde cifrele dispar. Numără în gând!</div></li>
-        <li><span>3</span><div>Apasă <strong>STOP</strong> între <strong>9.95 și 10.00 s</strong>.</div></li>
+        <li><span>3</span><div>Ca să prinzi racul, <strong>apasă pe el</strong> exact între <strong>9.95 și 10.00 s</strong>.</div></li>
       </ul>
       <p>Ai <strong>o singură încercare</strong>. Dacă ieși din joc, nu mai poți intra din nou.</p>
       <button class="btn" id="btn-start" type="button">Începe</button>
@@ -218,7 +233,6 @@
 
     <!-- playing -->
     <div class="controls hidden" id="controls">
-      <button class="btn btn-stop" id="btn-stop" type="button" aria-label="Oprește cronometrul">STOP</button>
     </div>
 
     <!-- win -->
@@ -354,7 +368,6 @@
       history.replaceState(null, "", location.pathname);
 
       show(null);
-      controls.classList.remove("hidden");
       timerBox.classList.remove("hidden", "hidden-digits");
       rac.className = "actor rac playing";
       hand.className = "actor hand reach";
@@ -369,7 +382,7 @@
         clock.textContent = fmt(s);
       } else if (!timerBox.classList.contains("hidden-digits")) {
         timerBox.classList.add("hidden-digits");
-        clock.textContent = "?.??";   // cifrele nu mai sunt în pagină deloc
+        clock.textContent = "Prinde-mă!";   // cifrele nu mai sunt în pagină deloc
       }
       if (s >= AUTO_LOSE_AFTER) return finish(s, "timeout");
       raf = requestAnimationFrame(tick);
@@ -390,8 +403,15 @@
       const result = { status: "done", won, time: t, reason, at: Date.now(), code: won ? makeCode() : null };
       store.set(result);
 
-      if (reason === "stop") hand.className = "actor hand grab";
-      setTimeout(() => render(result, true), reason === "stop" ? 260 : 0);
+      if (reason === "stop") {
+        // mâna pleacă spre rac
+        const hr = hand.getBoundingClientRect(), rr = rac.getBoundingClientRect();
+        const dy = (rr.top + rr.height * 0.5) - (hr.top + hr.height * 0.12);
+        hand.style.setProperty("--grab-y", Math.round(dy) + "px");
+        hand.className = "actor hand grab";
+        rac.className = "actor rac caught";
+      }
+      setTimeout(() => render(result, true), reason === "stop" ? 380 : 0);
     }
 
     function render(r, animate) {
@@ -442,7 +462,8 @@
     });
 
     $("btn-start").addEventListener("click", start);
-    $("btn-stop").addEventListener("pointerdown", (e) => {
+    rac.addEventListener("pointerdown", (e) => {
+      if (state !== "playing") return;
       e.preventDefault();
       finish((performance.now() - t0) / 1000, "stop");
     });
