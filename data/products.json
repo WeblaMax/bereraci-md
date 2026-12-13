@@ -228,14 +228,14 @@
     {
       "id": "peste-vobla-zvantata",
       "active": true,
-      "title": "Vobla zvântată",
+      "title": "Vobla cu icre",
       "category": "peste",
       "image": "assets/products/catalog/peste-vobla-zvantata.jpg",
       "description": "100g",
       "specs": [],
-      "alt": "Vobla zvântată Bere și Raci",
+      "alt": "Vobla cu icre Bere și Raci",
       "unit": "100g",
-      "price": "",
+      "price": "50 lei",
       "isNew": true
     },
     {
@@ -402,7 +402,7 @@
       "specs": [],
       "alt": "Raci Bere și Raci",
       "unit": "1kg",
-      "price": "400 lei"
+      "price": "430 lei"
     },
     {
       "id": "raci-vii-02",
@@ -414,7 +414,7 @@
       "specs": [],
       "alt": "Raci vii Bere și Raci",
       "unit": "1kg",
-      "price": "400 lei"
+      "price": "430 lei"
     },
     {
       "id": "peste-afumat-02",
