@@ -414,6 +414,28 @@
       });
     }
 
+    // ---- iPhone: sunetul trebuie „deblocat” la atingere, altfel butonul de silențios îl oprește ----
+    let keepAlive = null;
+    try {
+      keepAlive = new Audio("/assets/joc/silence.wav");
+      keepAlive.loop = true; keepAlive.preload = "auto"; keepAlive.setAttribute("playsinline", "");
+    } catch (e) {}
+    function unlockAudio() {
+      // Safari 16.4+: sunetul paginii se comportă ca muzica (se aude și pe silențios)
+      try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) {}
+      // Safari mai vechi: un fișier audio (liniște) pornit la atingere schimbă modul audio în „redare”
+      try { if (keepAlive) { const pr = keepAlive.play(); if (pr && pr.catch) pr.catch(() => {}); } } catch (e) {}
+      try {
+        ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+        if (ac.state !== "running") ac.resume();
+        const b = ac.createBuffer(1, 1, 22050), src = ac.createBufferSource();
+        src.buffer = b; src.connect(ac.destination); src.start(0);
+      } catch (e) {}
+    }
+    function releaseAudio(delay) {
+      setTimeout(() => { try { keepAlive && keepAlive.pause(); } catch (e) {} }, delay);
+    }
+
     function startMusic() {
       if (!FESTIVE || music) return;
       try {
@@ -467,6 +489,7 @@
       history.replaceState(null, "", location.pathname);
 
       state = "intro";
+      unlockAudio();
       startMusic();
 
       // racul pornește din locul celui desenat pe ecranul de start și coboară la mijloc
@@ -516,6 +539,7 @@
       const t = Math.round(s * 100) / 100;
       const won = reason === "stop" && t >= WIN_MIN - 1e-9 && t <= WIN_MAX + 1e-9;
       stopMusic(0.6);
+      releaseAudio(3000);
 
       clock.textContent = fmt(t);
       timerBox.classList.remove("hidden-digits");
