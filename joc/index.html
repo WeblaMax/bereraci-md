@@ -167,6 +167,8 @@
       margin-top: 14px; padding: 14px; border-radius: 16px; border: 2px dashed var(--gold);
       background: rgba(230,168,59,.08);
     }
+    .prize-line { font-family: var(--serif); font-size: clamp(22px, 4.2dvh, 30px); line-height: 1.2; margin-top: 6px; color: var(--cream); }
+    .prize-line strong { display: block; color: var(--amber); font-size: 1.25em; text-shadow: 0 2px 16px rgba(230,168,59,.4); }
     .ticket .code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 26px; letter-spacing: .12em; color: var(--cream); font-weight: 700; }
     .ticket .meta { font-size: 13px; color: var(--muted); margin-top: 4px; }
     .ticket .clock { font-variant-numeric: tabular-nums; color: var(--amber); }
@@ -262,15 +264,15 @@
 
     <!-- win -->
     <section class="panel win hidden" id="panel-win">
-      <h2>L-ai prins!</h2>
-      <div class="result-time" id="win-time">10.00 s</div>
+      <h2>Felicitări!</h2>
+      <div class="prize-line">Ai câștigat <strong id="prize-name">1L de bere ARC</strong></div>
       <div class="ticket">
-        <div class="code" id="win-code">----</div>
+        <div class="meta">Timpul tău: <span class="clock" id="win-time">10.00 s</span></div>
         <div class="meta">Jucat: <span id="win-date"></span></div>
         <div class="meta">Ora acum: <span class="clock" id="win-now"></span></div>
       </div>
       <p id="prize-text"></p>
-      <a class="link" href="/">Vezi meniul Bere &amp; Raci</a>
+      <a class="link" href="/">Vezi meniul Bere, Raci &amp; Grătar</a>
     </section>
 
     <!-- lose -->
@@ -278,7 +280,7 @@
       <h2 id="lose-title">Ți-a scăpat!</h2>
       <div class="result-time" id="lose-time">9.42 s</div>
       <p id="lose-text">Racul a fost mai rapid de data asta. Mulțumim că ai jucat!</p>
-      <a class="link" href="/">Vezi meniul Bere &amp; Raci</a>
+      <a class="link" href="/">Vezi meniul Bere, Raci &amp; Grătar</a>
     </section>
   </main>
 
@@ -290,7 +292,8 @@
     const WIN_MAX = 10.00;
     const HIDE_AFTER = 2.0;        // cifrele dispar după atâtea secunde
     const AUTO_LOSE_AFTER = 15.0;  // dacă nu apasă STOP
-    const PRIZE_TEXT = "Arată acest ecran la casă, în magazinul Bere & Raci din Bălți, ca să primești premiul.";
+    const PRIZE_NAME = "1L de bere ARC";
+    const PRIZE_TEXT = "Arată acest ecran la casă, în magazinul Bere, Raci & Grătar, ca să primești berea.";
     const STORAGE_KEY = "bereraci_joc_rac_v1";
     // -----------------------------------------------------------
 
@@ -300,6 +303,7 @@
     const panels = { start: $("panel-start"), win: $("panel-win"), lose: $("panel-lose") };
     const controls = $("controls");
     $("prize-text").textContent = PRIZE_TEXT;
+    $("prize-name").textContent = PRIZE_NAME;
 
     // ---- stocare (o singură încercare pe telefon) ----
     const store = {
@@ -569,7 +573,6 @@
         rac.className = "actor rac won";
         hand.className = "actor hand away";
         $("win-time").textContent = fmt(r.time) + " s";
-        $("win-code").textContent = r.code;
         $("win-date").textContent = fmtDate(r.at);
         const upd = () => { $("win-now").textContent = new Date().toLocaleTimeString("ro-MD"); };
         upd(); setInterval(upd, 1000);   // ceas viu: personalul vede că nu e o captură de ecran
