@@ -1204,10 +1204,14 @@
       content: "";
       position: absolute;
       inset: 0;
-      background:
-        linear-gradient(90deg, rgba(5, 4, 3, .97) 0%, rgba(5, 4, 3, .82) 46%, rgba(5, 4, 3, .55) 100%),
-        url("assets/products/hero-bere-taps.jpg") center / cover;
-      opacity: .9;
+      background-color: #15100b;
+      background-image:
+        linear-gradient(90deg, rgba(5, 4, 3, .8) 0%, rgba(5, 4, 3, .5) 46%, rgba(5, 4, 3, .22) 100%),
+        url("assets/products/hero-bere-taps.jpg");
+      background-repeat: no-repeat, no-repeat;
+      background-position: center, center;
+      background-size: cover, cover;
+      opacity: .97;
       transform: scale(1.02);
     }
 
@@ -1247,6 +1251,7 @@
       text-transform: uppercase;
       letter-spacing: .08em;
       font-size: .82rem;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, .65);
       display: flex;
       align-items: center;
       gap: 8px;
@@ -1287,6 +1292,7 @@
       color: #f3ddbb;
       font-size: 1.28rem;
       margin-bottom: 24px;
+      text-shadow: 0 2px 14px rgba(0, 0, 0, .7);
     }
 
     .actions {
@@ -2544,13 +2550,21 @@
 
       .hero {
         min-height: auto;
-        padding: 34px 0 28px;
+        padding: 0 0 28px;
       }
 
       .hero::before {
-        background:
-          linear-gradient(180deg, rgba(5, 4, 3, .97) 0%, rgba(5, 4, 3, .88) 100%),
-          url("assets/products/hero-bere-taps.jpg") center / cover;
+        background-color: #15100b;
+        background-image: url("assets/products/hero-bere-taps.jpg");
+        background-repeat: no-repeat;
+        background-position: center top;
+        background-size: contain;
+        opacity: 1;
+      }
+
+      .hero-content {
+        margin-top: 58vw;
+        padding-top: 22px;
       }
 
       .hero-logo {
