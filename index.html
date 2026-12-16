@@ -1224,7 +1224,7 @@
       position: relative;
       z-index: 1;
       display: grid;
-      grid-template-columns: minmax(0, 1fr) 320px;
+      grid-template-columns: minmax(0, 1fr);
       align-items: center;
       gap: 40px;
     }
@@ -1419,7 +1419,7 @@
 
     @media (max-width: 1180px) {
       .hero-content {
-        grid-template-columns: minmax(0, 1fr) 280px;
+        grid-template-columns: minmax(0, 1fr);
         gap: 30px;
       }
 
@@ -2762,6 +2762,190 @@
       }
     }
 
+    /* ===== Telefon (Android + iOS): fundaluri tip slide, bara de categorii fixa, texte aurii ===== */
+    @media (max-width: 720px) {
+      .topbar {
+        top: var(--topbar-hide, 0px);
+        background: rgba(250, 243, 226, .95);
+        -webkit-backdrop-filter: blur(16px);
+      }
+
+      .hero,
+      #catalog,
+      .raffle,
+      .about,
+      footer {
+        position: relative;
+        isolation: isolate;
+        -webkit-clip-path: inset(0);
+        clip-path: inset(0);
+        background: transparent;
+        border-top: 0;
+        border-bottom: 0;
+      }
+
+      .hero::before,
+      #catalog::before,
+      .raffle::before,
+      .about::before,
+      footer::before {
+        content: "";
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100vh;
+        height: 100lvh;
+        z-index: -1;
+        pointer-events: none;
+        background-position: center;
+        background-size: cover;
+        background-repeat: no-repeat;
+      }
+
+      .hero::before {
+        background-image: url("assets/hero-bg-wavy.jpg?v=20261216");
+      }
+
+      #catalog::before,
+      .raffle::before {
+        background-image: url("assets/bg-mobile-mijloc.jpg?v=20261216");
+      }
+
+      .about::before,
+      footer::before {
+        background-image: url("assets/bg-mobile-final.jpg?v=20261216");
+      }
+
+      .hero-content > div,
+      #catalog .section-head > div,
+      .catalog-view-head,
+      .raffle-copy > div:first-child,
+      .footer-grid > div,
+      .copyright {
+        background: rgba(22, 13, 6, .6);
+        -webkit-backdrop-filter: blur(5px);
+        backdrop-filter: blur(5px);
+        border: 1px solid rgba(255, 224, 138, .22);
+        border-radius: 18px;
+        padding: 16px;
+        box-shadow: 0 14px 34px rgba(0, 0, 0, .28);
+      }
+
+      .hero h1,
+      #catalog .section-head h2,
+      .catalog-view-head h2,
+      .catalog-view-head h3,
+      .raffle-copy h2,
+      footer h3 {
+        color: #fff4d6;
+        text-shadow: 0 2px 10px rgba(0, 0, 0, .45);
+      }
+
+      .hero .eyebrow,
+      #catalog .section-head .eyebrow,
+      .raffle-copy .eyebrow,
+      .about .eyebrow {
+        color: #ffd56b;
+        font-size: .9rem;
+      }
+
+      .lead,
+      #catalog .section-head p:not(.eyebrow),
+      .catalog-view-head p,
+      .raffle-copy p:not(.eyebrow),
+      footer p,
+      footer li,
+      footer a,
+      .footer-note,
+      .copyright {
+        color: #ffe08a;
+        font-size: 1.1rem;
+        line-height: 1.6;
+        font-weight: 500;
+      }
+
+      .lead {
+        font-size: 1.14rem;
+      }
+
+      .hero .badge {
+        color: #ffe08a;
+        border-color: rgba(255, 224, 138, .35);
+        background: rgba(255, 224, 138, .08);
+        font-size: .98rem;
+      }
+
+      .category-row a {
+        background: rgba(250, 243, 226, .92);
+      }
+
+      .category-card p,
+      .product-card p {
+        color: #8a5a00;
+        font-size: 1.06rem;
+        font-weight: 600;
+        line-height: 1.5;
+      }
+
+      .raffle-highlight span {
+        font-size: 1rem;
+      }
+
+      .about p {
+        font-size: 1.08rem;
+      }
+
+      .back-link {
+        background: rgba(250, 243, 226, .92);
+      }
+
+      .hero .actions .btn:not(.primary):not(.map) {
+        color: var(--wood);
+        background: rgba(250, 243, 226, .94);
+        border-color: rgba(255, 224, 138, .5);
+      }
+
+      .about-panel,
+      .contact-panel {
+        background: rgba(22, 13, 6, .62);
+        -webkit-backdrop-filter: blur(5px);
+        backdrop-filter: blur(5px);
+        border: 1px solid rgba(255, 224, 138, .22);
+        box-shadow: 0 14px 34px rgba(0, 0, 0, .28);
+      }
+
+      .about-panel h2,
+      .contact-panel h3 {
+        color: #fff4d6;
+        text-shadow: 0 2px 10px rgba(0, 0, 0, .45);
+      }
+
+      .about-panel p:not(.eyebrow),
+      .contact-panel p,
+      .contact-panel .contact-line span:first-child {
+        color: #ffe08a;
+      }
+
+      .contact-panel .contact-line a {
+        color: #fff4d6;
+      }
+
+      footer .social-links a {
+        width: 46px;
+        height: 46px;
+        color: #ffe08a;
+        border-color: rgba(255, 224, 138, .5);
+        background: rgba(255, 224, 138, .12);
+      }
+
+      .copyright {
+        margin-top: 18px;
+        font-size: 1rem;
+        text-align: center;
+      }
+    }
+
     @media (max-width: 460px) {
       .brand-name {
         display: none;
@@ -2882,23 +3066,6 @@
         <div>
           <div class="hero-kicker-row">
             <p class="eyebrow">BERĂRIE ÎN BĂLȚI</p>
-            <div class="hero-social-links hero-social-links-mobile" aria-label="Retele sociale">
-              <a href="https://www.instagram.com/raci.balti?igsh=ZGVxcHhmNnJicWpm" target="_blank" rel="noopener noreferrer" aria-label="Instagram Bere & Raci">
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M7.8 2h8.4A5.8 5.8 0 0 1 22 7.8v8.4a5.8 5.8 0 0 1-5.8 5.8H7.8A5.8 5.8 0 0 1 2 16.2V7.8A5.8 5.8 0 0 1 7.8 2Zm0 2A3.8 3.8 0 0 0 4 7.8v8.4A3.8 3.8 0 0 0 7.8 20h8.4a3.8 3.8 0 0 0 3.8-3.8V7.8A3.8 3.8 0 0 0 16.2 4H7.8Zm4.2 3.2a4.8 4.8 0 1 1 0 9.6 4.8 4.8 0 0 1 0-9.6Zm0 2a2.8 2.8 0 1 0 0 5.6 2.8 2.8 0 0 0 0-5.6Zm5-1.75a1.15 1.15 0 1 1 0 2.3 1.15 1.15 0 0 1 0-2.3Z"/>
-                </svg>
-              </a>
-              <a href="https://www.tiktok.com/@bere.raci?_r=1&_t=ZS-96n6DZ2PbcK" target="_blank" rel="noopener noreferrer" aria-label="TikTok Bere & Raci">
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M16.7 2c.35 2.45 1.7 3.9 4.05 4.05v3.02a7.4 7.4 0 0 1-4.02-1.2v6.74c0 3.44-2.34 6.09-5.83 6.36-3.22.25-6.15-2.1-6.58-5.3-.48-3.58 2.3-6.63 5.78-6.63.45 0 .9.05 1.34.16v3.18a3.02 3.02 0 0 0-1.54-.28 2.88 2.88 0 0 0-2.57 3.28 2.88 2.88 0 0 0 3.15 2.5c1.76-.18 2.88-1.47 2.88-3.38V2h3.34Z"/>
-                </svg>
-              </a>
-              <a href="https://wa.me/37378767849" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp Bere & Raci">
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M12.04 2a9.85 9.85 0 0 1 8.5 14.83L21.8 22l-5.3-1.2A9.85 9.85 0 1 1 12.04 2Zm.01 2a7.86 7.86 0 0 0-6.7 11.97l.28.45-.75 3.06 3.12-.7.43.25A7.85 7.85 0 1 0 12.05 4Zm-3.3 3.95c.17 0 .35 0 .5.01.13.01.32-.05.5.38.2.48.64 1.66.7 1.78.05.12.08.26.02.42-.06.16-.09.26-.18.4-.09.14-.2.31-.28.42-.09.12-.18.25-.08.48.1.23.45.74.97 1.2.67.6 1.23.79 1.46.89.23.1.36.08.5-.06.15-.17.58-.68.73-.91.15-.23.3-.19.5-.11.2.07 1.3.61 1.53.72.23.11.38.17.43.26.05.09.05.53-.13 1.04-.18.51-1.06.98-1.47 1.01-.38.03-.86.14-2.78-.65-2.35-.96-3.83-3.36-3.95-3.52-.11-.15-.94-1.25-.94-2.39 0-1.14.6-1.7.81-1.93.21-.23.46-.29.62-.29Z"/>
-                </svg>
-              </a>
-            </div>
           </div>
           <h1>Bere & Raci</h1>
           <p class="lead">Berărie "Bere & Raci", operată de SRL BERE & RACI, cu bere rece, raci savuroși, pește uscat, carne afumată, somon roșu afumat și delicatese pentru mese cu gust intens.</p>
@@ -2922,26 +3089,6 @@
             <span class="badge">Produse alese</span>
             <span class="badge">Gust afumat</span>
             <span class="badge">Comandă telefonic</span>
-          </div>
-        </div>
-
-        <div class="hero-visual">
-          <div class="hero-social-links hero-social-links-desktop" aria-label="Retele sociale">
-            <a href="https://www.instagram.com/raci.balti?igsh=ZGVxcHhmNnJicWpm" target="_blank" rel="noopener noreferrer" aria-label="Instagram Bere & Raci">
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M7.8 2h8.4A5.8 5.8 0 0 1 22 7.8v8.4a5.8 5.8 0 0 1-5.8 5.8H7.8A5.8 5.8 0 0 1 2 16.2V7.8A5.8 5.8 0 0 1 7.8 2Zm0 2A3.8 3.8 0 0 0 4 7.8v8.4A3.8 3.8 0 0 0 7.8 20h8.4a3.8 3.8 0 0 0 3.8-3.8V7.8A3.8 3.8 0 0 0 16.2 4H7.8Zm4.2 3.2a4.8 4.8 0 1 1 0 9.6 4.8 4.8 0 0 1 0-9.6Zm0 2a2.8 2.8 0 1 0 0 5.6 2.8 2.8 0 0 0 0-5.6Zm5-1.75a1.15 1.15 0 1 1 0 2.3 1.15 1.15 0 0 1 0-2.3Z"/>
-              </svg>
-            </a>
-            <a href="https://www.tiktok.com/@bere.raci?_r=1&_t=ZS-96n6DZ2PbcK" target="_blank" rel="noopener noreferrer" aria-label="TikTok Bere & Raci">
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M16.7 2c.35 2.45 1.7 3.9 4.05 4.05v3.02a7.4 7.4 0 0 1-4.02-1.2v6.74c0 3.44-2.34 6.09-5.83 6.36-3.22.25-6.15-2.1-6.58-5.3-.48-3.58 2.3-6.63 5.78-6.63.45 0 .9.05 1.34.16v3.18a3.02 3.02 0 0 0-1.54-.28 2.88 2.88 0 0 0-2.57 3.28 2.88 2.88 0 0 0 3.15 2.5c1.76-.18 2.88-1.47 2.88-3.38V2h3.34Z"/>
-              </svg>
-            </a>
-            <a href="https://wa.me/37378767849" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp Bere & Raci">
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M12.04 2a9.85 9.85 0 0 1 8.5 14.83L21.8 22l-5.3-1.2A9.85 9.85 0 1 1 12.04 2Zm.01 2a7.86 7.86 0 0 0-6.7 11.97l.28.45-.75 3.06 3.12-.7.43.25A7.85 7.85 0 1 0 12.05 4Zm-3.3 3.95c.17 0 .35 0 .5.01.13.01.32-.05.5.38.2.48.64 1.66.7 1.78.05.12.08.26.02.42-.06.16-.09.26-.18.4-.09.14-.2.31-.28.42-.09.12-.18.25-.08.48.1.23.45.74.97 1.2.67.6 1.23.79 1.46.89.23.1.36.08.5-.06.15-.17.58-.68.73-.91.15-.23.3-.19.5-.11.2.07 1.3.61 1.53.72.23.11.38.17.43.26.05.09.05.53-.13 1.04-.18.51-1.06.98-1.47 1.01-.38.03-.86.14-2.78-.65-2.35-.96-3.83-3.36-3.95-3.52-.11-.15-.94-1.25-.94-2.39 0-1.14.6-1.7.81-1.93.21-.23.46-.29.62-.29Z"/>
-              </svg>
-            </a>
           </div>
         </div>
       </div>
@@ -3673,7 +3820,8 @@
 
     function scrollTargetTop(target) {
       const topbar = document.querySelector(".topbar");
-      const topbarHeight = topbar ? topbar.getBoundingClientRect().height : 0;
+      const topbarStickyTop = topbar ? parseFloat(getComputedStyle(topbar).top) || 0 : 0;
+      const topbarHeight = topbar ? Math.max(0, topbar.getBoundingClientRect().height + topbarStickyTop) : 0;
       const targetTop = target.getBoundingClientRect().top + window.scrollY - topbarHeight - 10;
       const maxTop = document.documentElement.scrollHeight - window.innerHeight;
       return Math.max(0, Math.min(targetTop, maxTop));
@@ -4107,6 +4255,22 @@
     }
 
     initCatalog();
+
+    (function keepCategoryBarVisible() {
+      const topbar = document.querySelector(".topbar");
+      const menu = topbar && topbar.querySelector(".menu");
+      if (!menu) {
+        return;
+      }
+      const phoneQuery = window.matchMedia("(max-width: 720px)");
+      function update() {
+        const hide = phoneQuery.matches ? Math.max(0, menu.offsetTop - 6) : 0;
+        topbar.style.setProperty("--topbar-hide", `-${hide}px`);
+      }
+      update();
+      window.addEventListener("resize", update);
+      window.addEventListener("load", update);
+    })();
   </script>
   <script type="module" src="assets/js/raffle-firebase.js?v=20260628-duplicate-message"></script>
 </body>
